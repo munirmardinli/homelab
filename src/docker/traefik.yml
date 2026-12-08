@@ -9,7 +9,7 @@ x-limits: &resource-limits
 name: traefik
 services:
   traefik:
-    image: traefik:v3.7
+    image: traefik:v3.8
     container_name: traefik
     hostname: traefik.${PRIVATE_DOMAIN}
     <<: *resource-limits
@@ -36,23 +36,26 @@ services:
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
-      - --entrypoints.web.http.encodedcharacters.allowencodedslash=true
-      - --entrypoints.web.http.encodedcharacters.allowencodedbackslash=true
-      - --entrypoints.web.http.encodedcharacters.allowencodednullcharacter=true
-      - --entrypoints.web.http.encodedcharacters.allowencodedsemicolon=true
-      - --entrypoints.web.http.encodedcharacters.allowencodedpercent=true
-      - --entrypoints.web.http.encodedcharacters.allowencodedquestionmark=true
-      - --entrypoints.web.http.encodedcharacters.allowencodedhash=true
+      - --entrypoints.web.http.aliasheadersstrategy=delete
+      - --entrypoints.web.http.encodedcharacters.allowencodedslash=false
+      - --entrypoints.web.http.encodedcharacters.allowencodedbackslash=false
+      - --entrypoints.web.http.encodedcharacters.allowencodednullcharacter=false
+      - --entrypoints.web.http.encodedcharacters.allowencodedsemicolon=false
+      - --entrypoints.web.http.encodedcharacters.allowencodedpercent=false
+      - --entrypoints.web.http.encodedcharacters.allowencodedquestionmark=false
+      - --entrypoints.web.http.encodedcharacters.allowencodedhash=false
       - --entrypoints.websecure.address=:443
       - --entrypoints.websecure.http.middlewares=lan@file
-      - --entrypoints.websecure.http.encodedcharacters.allowencodedslash=true
-      - --entrypoints.websecure.http.encodedcharacters.allowencodedbackslash=true
-      - --entrypoints.websecure.http.encodedcharacters.allowencodednullcharacter=true
-      - --entrypoints.websecure.http.encodedcharacters.allowencodedsemicolon=true
-      - --entrypoints.websecure.http.encodedcharacters.allowencodedpercent=true
-      - --entrypoints.websecure.http.encodedcharacters.allowencodedquestionmark=true
-      - --entrypoints.websecure.http.encodedcharacters.allowencodedhash=true
+      - --entrypoints.websecure.http.aliasheadersstrategy=delete
+      - --entrypoints.websecure.http.encodedcharacters.allowencodedslash=false
+      - --entrypoints.websecure.http.encodedcharacters.allowencodedbackslash=false
+      - --entrypoints.websecure.http.encodedcharacters.allowencodednullcharacter=false
+      - --entrypoints.websecure.http.encodedcharacters.allowencodedsemicolon=false
+      - --entrypoints.websecure.http.encodedcharacters.allowencodedpercent=false
+      - --entrypoints.websecure.http.encodedcharacters.allowencodedquestionmark=false
+      - --entrypoints.websecure.http.encodedcharacters.allowencodedhash=false
       - --entrypoints.ssh.address=:2222
+      - --entrypoints.ssh.http.aliasheadersstrategy=delete
       - --certificatesresolvers.le.acme.email=${EMAIL}
       - --certificatesresolvers.le.acme.storage=/data/acme.json
       - --certificatesresolvers.le.acme.dnschallenge=true
