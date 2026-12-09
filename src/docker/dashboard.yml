@@ -42,6 +42,10 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL?:GEMINI_MODEL is missing in Bitwarden}
       SMTP_MAIL: ${EMAIL?:EMAIL is missing in Bitwarden}
       SMTP_PASSWORD: ${EMAIL_PASSWORD?:EMAIL_PASSWORD is missing in Bitwarden}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN?:SLACK_BOT_TOKEN is missing in Bitwarden}
+      SLACK_CHANNEL_ID: ${SLACK_CHANNEL_ID?:SLACK_CHANNEL_ID is missing in Bitwarden}
+      SLACK_ACTOR_IMAGE_URL: ${SLACK_ACTOR_IMAGE_URL?:SLACK_ACTOR_IMAGE_URL is missing in Bitwarden}
     depends_on:
       redis:
         condition: service_healthy
@@ -53,6 +57,7 @@ services:
       traefik.http.routers.api.entrypoints: websecure
       traefik.http.routers.api.tls.certresolver: le
       traefik.http.services.api.loadbalancer.server.port: 4000
+
   dashboard:
     image: ghcr.io/munirmardinli/dashboard-ui:latest
     container_name: dashboard
