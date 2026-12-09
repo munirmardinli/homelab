@@ -30,7 +30,7 @@ services:
         source: ${DOCKER_FOLDER_PATH}/generated/dashy.yml
         target: /app/user-data/conf.yml
       - type: bind
-        source: ../icons
+        source: src/icons
         target: /app/user-data/item-icons
       - type: bind
         source: /etc/timezone
