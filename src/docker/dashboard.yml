@@ -38,8 +38,8 @@ services:
     environment:
       SESSION_SECRET: ${SESSION_SECRET?:SESSION_SECRET is missing in Bitwarden}
       SHELLY_PASSWORD: "${SHELLY_PASSWORD?:SHELLY_PASSWORD is missing in Bitwarden}"
-      GEMINI_API_KEY: ${GEMINI_API_KEY?:GEMINI_API_KEY is missing in Bitwarden}
-      GEMINI_MODEL: ${GEMINI_MODEL?:GEMINI_MODEL is missing in Bitwarden}
+      LLM_ENDPOINT: ${LLM_ENDPOINT:-https://freellm.${PRIVATE_DOMAIN}}
+      LLM_API_KEY: ${LLM_API_KEY?:LLM_API_KEY is missing in Bitwarden}
       SMTP_MAIL: ${EMAIL?:EMAIL is missing in Bitwarden}
       SMTP_PASSWORD: ${EMAIL_PASSWORD?:EMAIL_PASSWORD is missing in Bitwarden}
       MAIL_ENABLED: ${MAIL_ENABLED:-false}
