@@ -29,7 +29,7 @@ run_colima() {
         return
     fi
 
-    "$bin" start
+    launchctl kickstart -k "gui/$(id -u)/${AGENT_LABEL}"
 }
 
 install_schedule() {
@@ -47,8 +47,8 @@ install_schedule() {
   <string>${AGENT_LABEL}</string>
   <key>ProgramArguments</key>
   <array>
-    <string>${bin}</string>
-    <string>start</string>
+    <string>/bin/bash</string>
+    <string>${REPO_ROOT}/src/settings/colima-watch.sh</string>
   </array>
   <key>WorkingDirectory</key>
   <string>${REPO_ROOT}</string>
@@ -62,7 +62,9 @@ install_schedule() {
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
-  <false/>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
   <key>StandardOutPath</key>
   <string>${log_dir}/colima-launchd.log</string>
   <key>StandardErrorPath</key>
@@ -74,6 +76,7 @@ EOF
     plutil -lint "$AGENT_PLIST"
     brew services stop colima 2>/dev/null || true
     launchctl bootout "gui/$(id -u)/${AGENT_LABEL}" 2>/dev/null || true
+    sleep 1
     launchctl bootstrap "gui/$(id -u)" "$AGENT_PLIST"
     echo "Colima LaunchAgent installed."
     echo "It starts Colima automatically after login."

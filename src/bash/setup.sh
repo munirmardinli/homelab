@@ -74,5 +74,33 @@ configSetup() {
   echo "✅ Config: ${*:-zsh, p10k}"
 }
 
+ensureColimaRunning() {
+  local colima_bin
+
+  if [[ -x /opt/homebrew/bin/colima ]]; then
+    colima_bin="/opt/homebrew/bin/colima"
+  elif [[ -x /usr/local/bin/colima ]]; then
+    colima_bin="/usr/local/bin/colima"
+  elif command -v colima >/dev/null 2>&1; then
+    colima_bin="$(command -v colima)"
+  else
+    return 0
+  fi
+
+  if "$colima_bin" status >/dev/null 2>&1; then
+    return 0
+  fi
+
+  echo "Starting Colima..."
+  "$colima_bin" start >/dev/null 2>&1 || {
+    echo "⚠️ Colima could not be started. Run 'make settings-colima ACTION=run'." >&2
+    return 1
+  }
+}
+
 alias zshconfig="nano \"$_CONFIG_ROOT/src/.config/zsh\""
 alias p10kconfig="nano \"$_CONFIG_ROOT/src/.config/.p10k.zsh\""
+
+if [[ -o interactive ]] && [[ -n "${ZSH_VERSION:-}" ]]; then
+  ensureColimaRunning
+fi

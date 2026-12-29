@@ -3,6 +3,9 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 export SETUP_ROOT=__HOMELAB_ROOT__
+if [[ -r "$SETUP_ROOT/src/bash/setup.sh" ]]; then
+  source "$SETUP_ROOT/src/bash/setup.sh"
+fi
 if [[ -r "$SETUP_ROOT/.env.production" ]]; then
   source "$SETUP_ROOT/.env.production"
   [[ -n "${BWS_ACCESS_TOKEN:-}" ]] && export BWS_ACCESS_TOKEN
