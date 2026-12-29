@@ -136,6 +136,47 @@ compose_project() {
   printf '%s' "$name"
 }
 
+compose_run_local_stack() {
+  local name="$1" file
+  shift
+  local -a args=("$@")
+
+  if [[ ! "$name" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]]; then
+    echo "❌ Invalid Compose stack name: ${name:-<empty>}" >&2
+    return 2
+  fi
+  if [[ -f "$ROOT/src/docker/${name}.yml" ]]; then
+    file="src/docker/${name}.yml"
+  elif [[ -f "$ROOT/src/docker/${name}.yaml" ]]; then
+    file="src/docker/${name}.yaml"
+  else
+    echo "❌ Compose stack not found: ${name}" >&2
+    return 1
+  fi
+  if ((${#args[@]} == 0)); then
+    echo 'Usage: make docker DOCKER_STACK=<name> DOCKER_ARGS="up -d"' >&2
+    return 2
+  fi
+  if [[ ! -f "$BW_FILE" ]]; then
+    echo "ℹ️  $BW_FILE does not exist yet." >&2
+    bw_write || return 1
+  fi
+  command -v docker >/dev/null 2>&1 || {
+    echo "❌ Docker is not installed or not available in PATH." >&2
+    return 127
+  }
+
+  echo "🖥️  Local Docker: ${name}"
+  if command -v docker-compose >/dev/null 2>&1; then
+    docker-compose --project-directory "$ROOT" --env-file "$BW_FILE" --project-name "$name" -f "$file" "${args[@]}"
+  elif docker compose version >/dev/null 2>&1; then
+    docker compose --project-directory "$ROOT" --env-file "$BW_FILE" --project-name "$name" -f "$file" "${args[@]}"
+  else
+    echo "❌ Docker Compose is not installed (neither 'docker compose' nor 'docker-compose' is available)." >&2
+    return 127
+  fi
+}
+
 compose_run_stack() {
   local name="$1" file env_file
   shift
@@ -221,6 +262,11 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
       compose_upload
       ;;
     docker)
+      shift
+      read -r -a args <<<"${DOCKER_ARGS:-}"
+      compose_run_local_stack "${DOCKER_STACK:-}" "${args[@]}"
+      ;;
+    ssh-docker)
       shift
       compose_cli_docker "$@"
       ;;

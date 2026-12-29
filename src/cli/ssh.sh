@@ -88,17 +88,23 @@ ssh_pin_docker_folder() {
 }
 
 ssh_exec() {
-  if ! command -v sshpass >/dev/null 2>&1; then
-    echo "❌ sshpass not found." >&2
-    return 1
+  if command -v sshpass >/dev/null 2>&1; then
+    SSHPASS="$HOMELAB_PROXY_SSH_PASSWORD" sshpass -e ssh \
+      -o StrictHostKeyChecking=accept-new \
+      -o PreferredAuthentications=keyboard-interactive,password \
+      -o NumberOfPasswordPrompts=1 \
+      -p "$HOMELAB_PROXY__SSH_PORT" \
+      "$SSH_TARGET" \
+      "$@"
+  else
+    echo "ℹ️  sshpass not found; using OpenSSH (key/agent or password prompt)." >&2
+    ssh \
+      -o StrictHostKeyChecking=accept-new \
+      -o PreferredAuthentications=publickey,keyboard-interactive,password \
+      -p "$HOMELAB_PROXY__SSH_PORT" \
+      "$SSH_TARGET" \
+      "$@"
   fi
-  SSHPASS="$HOMELAB_PROXY_SSH_PASSWORD" sshpass -e ssh \
-    -o StrictHostKeyChecking=accept-new \
-    -o PreferredAuthentications=keyboard-interactive,password \
-    -o NumberOfPasswordPrompts=1 \
-    -p "$HOMELAB_PROXY__SSH_PORT" \
-    "$SSH_TARGET" \
-    "$@"
 }
 
 ssh_run() {

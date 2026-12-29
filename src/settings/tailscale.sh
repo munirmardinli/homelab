@@ -2,6 +2,31 @@
 
 set -e
 
+case "${1:-setup}" in
+  status)
+    if tailscale status >/dev/null 2>&1; then
+      echo "✅ Tailscale is running."
+    else
+      echo "❌ Tailscale is not running."
+    fi
+    if launchctl print system/sh.brew.tailscale >/dev/null 2>&1; then
+      echo "✅ Tailscale system LaunchDaemon is loaded."
+    else
+      echo "❌ Tailscale system LaunchDaemon is not loaded."
+    fi
+    exit 0
+    ;;
+  start)
+    if ! command -v brew >/dev/null 2>&1; then
+      echo "❌ Homebrew is required." >&2
+      exit 127
+    fi
+    sudo -A brew services start tailscale
+    echo "✅ Tailscale service started."
+    exit 0
+    ;;
+esac
+
 TAILSCALE_BIN="$(command -v tailscale || true)"
 if [[ -z "$TAILSCALE_BIN" ]]; then
   for candidate in \

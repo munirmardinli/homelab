@@ -15,8 +15,8 @@ export DOCKER_ARGS
 
 .PHONY: help check zsh zsh-install zsh-oh-my-zsh \
 	bitwarden bitwarden-get generate ssh ssh-run ssh-key-setup \
-	compose compose-list compose-upload docker deploy pull \
-	settings settings-brew settings-git settings-tailscale settings-pull-schedule \
+	compose compose-list compose-upload docker ssh-docker deploy pull \
+	install macos settings settings-brew settings-git settings-tailscale settings-pull-schedule settings-colima \
 	security security-host security-host-harden security-github security-virus security-gitleaks
 
 help:
@@ -35,14 +35,18 @@ help:
 	  '  compose [COMPOSE_STACKS=x]  SSH-deploy changed stacks, or the selected stack(s)' \
 	  '  compose-list                List Compose stacks selected for deployment' \
 	  '  compose-upload              Upload Compose/config files without deploying' \
-	  '  docker DOCKER_STACK=x DOCKER_ARGS="up -d"  Run a Compose command for one stack' \
+	  '  docker DOCKER_STACK=x DOCKER_ARGS="up -d"  Run a Compose command locally' \
+	  '  ssh-docker DOCKER_STACK=x DOCKER_ARGS="up -d"  Run a Compose command over SSH' \
+	  '  install                     Install/start Colima and Tailscale; apply macOS server power settings' \
+	  '  macos                       Prevent sleep/display sleep and enable automatic restart' \
 	  '  deploy                      Run the full CLI deployment sequence' \
 	  '  pull                        Run pull.sh (may commit and push repository changes)' \
 	  '  settings                    List settings targets' \
 	  '  settings-brew [BREW_ARGS=...]  brewSetup: all, formulae, casks, or --list' \
 	  '  settings-git                Set global Git identity from Bitwarden' \
-	  '  settings-tailscale          Enable forwarding and advertise the configured routes' \
+	  '  settings-tailscale [ACTION=status|start]  Check/start Tailscale; without ACTION configure forwarding/routes' \
 	  '  settings-pull-schedule [ACTION=status|install|remove|run]' \
+	  '  settings-colima [ACTION=status|install|remove|run]' \
 	  '  security [SECURITY_COMMAND=all|virus|host|host-harden|github|gitleaks]' \
 	  '  security-host|security-host-harden|security-github|security-virus|security-gitleaks'
 
@@ -98,14 +102,25 @@ docker:
 	@test -n "$$DOCKER_ARGS" || { echo 'Set DOCKER_ARGS, e.g. DOCKER_ARGS="up -d"' >&2; exit 2; }
 	@bash src/cli/compose.sh docker
 
+ssh-docker:
+	@test -n "$$DOCKER_STACK" || { echo 'Set DOCKER_STACK, e.g. make ssh-docker DOCKER_STACK=dashboard DOCKER_ARGS="up -d"' >&2; exit 2; }
+	@test -n "$$DOCKER_ARGS" || { echo 'Set DOCKER_ARGS, e.g. DOCKER_ARGS="up -d"' >&2; exit 2; }
+	@bash src/cli/compose.sh ssh-docker
+
 deploy:
 	@bash src/cli/deploy.sh
 
 pull:
 	@bash pull.sh run
 
+install:
+	@bash src/settings/install.sh
+
+macos:
+	@bash src/bash/macos.sh
+
 settings:
-	@printf '%s\n' 'Settings targets: settings-brew settings-git settings-tailscale settings-pull-schedule'
+	@printf '%s\n' 'Settings targets: settings-brew settings-git settings-tailscale settings-pull-schedule settings-colima'
 
 settings-brew:
 	@bash -c 'source "$$ROOT/src/settings/homebrew.sh"; brewSetup $${BREW_ARGS:-all}'
@@ -114,10 +129,13 @@ settings-git:
 	@bash -c 'source "$$ROOT/src/bash/setup.sh"; source "$$ROOT/src/settings/git.sh"; gitSetup'
 
 settings-tailscale:
-	@bash src/settings/tailscale.sh
+	@bash src/settings/tailscale.sh "$${ACTION:-setup}"
 
 settings-pull-schedule:
 	@bash src/settings/pullSchedule.sh "$${ACTION:-status}"
+
+settings-colima:
+	@bash src/settings/colima.sh "$${ACTION:-status}"
 
 security:
 	@bash src/security/index.sh "$${SECURITY_COMMAND:-all}"

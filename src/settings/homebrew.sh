@@ -12,6 +12,7 @@ fi
 brewSetup() {
   local formulae=(
     git gh gitleaks clamav nmap
+    sshpass colima docker docker-compose tailscale
     zsh-autosuggestions zsh-history-substring-search
     powerlevel10k zsh-syntax-highlighting
   )
@@ -110,9 +111,13 @@ brewSetup() {
   printf 'Homebrew will install:\n'
   printf '  Formulae: %s\n' "${missing_formulae[*]:-none}"
   printf '  Casks:    %s\n' "${missing_casks[*]:-none}"
+  if [[ "${BREW_SETUP_YES:-}" == 1 ]]; then
+    answer="y"
+  else
   printf 'Continue? [y/N] '
-  local answer
-  read -r answer
+    local answer
+    read -r answer
+  fi
   [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]] || {
     echo "Cancelled."
     return 0
