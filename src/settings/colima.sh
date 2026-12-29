@@ -23,6 +23,12 @@ colima_bin() {
 run_colima() {
     local bin
     bin="$(colima_bin)" || return 1
+
+    if ! launchctl print "gui/$(id -u)/${AGENT_LABEL}" >/dev/null 2>&1; then
+        install_schedule
+        return
+    fi
+
     "$bin" start
 }
 
