@@ -3,3 +3,4 @@ data/*
 assets/
 .DS_Store
 .vscode/
+.env.*
